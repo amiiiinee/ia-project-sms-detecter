@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#07111f" name="theme-color"/>
+<title>SMS Spam Detection — Présentation du projet</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#10243a;--text:#edf5ff;--muted:#9bb0c8;--blue:#54a8ff;--cyan:#5de2e6;--green:#40d99a;--red:#ff6d83;--line:rgba(155,190,225,.17)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(circle at 82% 18%,rgba(39,119,190,.18),transparent 28%),radial-gradient(circle at 12% 88%,rgba(38,195,194,.10),transparent 30%),var(--bg)}
+.deck{height:100%;width:100%;position:relative}.slide{position:absolute;inset:0;padding:6.5vh 8vw 9vh;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateX(4.5%);pointer-events:none;transition:opacity .55s ease,transform .65s cubic-bezier(.2,.75,.2,1);overflow:auto}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto;z-index:2}.slide.exit{transform:translateX(-4%);opacity:0}
+.eyebrow{color:var(--cyan);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;margin-bottom:1.15rem}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.8rem,6.3vw,6.2rem);line-height:.98;letter-spacing:-.055em;margin-bottom:1.35rem;max-width:1000px}h2{font-size:clamp(2rem,4vw,4rem);letter-spacing:-.04em;line-height:1.05;margin-bottom:1.5rem}h3{font-size:1.08rem;margin-bottom:.55rem}.gradient{background:linear-gradient(100deg,#f2f8ff 10%,#67c6ff 58%,#65e5dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.05rem,1.7vw,1.45rem);color:#bfd0e2;line-height:1.6;max-width:850px}.muted{color:var(--muted)}.small{font-size:.88rem;color:var(--muted);line-height:1.5}
+.tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:rgba(14,34,55,.7);padding:.55rem .85rem;border-radius:999px;color:#c7d9ec;font-size:.85rem}
+.hero-orb{position:absolute;width:min(42vw,560px);aspect-ratio:1;border-radius:50%;right:7%;top:16%;background:radial-gradient(circle at 35% 30%,rgba(93,226,230,.35),rgba(55,144,255,.12) 36%,transparent 70%);filter:blur(2px);animation:float 7s ease-in-out infinite;pointer-events:none}
+.hero-grid{position:absolute;right:13%;top:25%;width:min(32vw,420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;transform:rotate(-8deg);opacity:.85}
+.hero-grid span{border:1px solid rgba(103,193,255,.3);border-radius:22px;background:linear-gradient(145deg,rgba(65,151,231,.14),rgba(15,40,65,.1));box-shadow:inset 0 0 25px rgba(76,170,255,.08);animation:pulse 3.8s ease-in-out infinite}
+.hero-grid span:nth-child(2n){animation-delay:.5s}.hero-grid span:nth-child(3n){animation-delay:1s}
+@keyframes float{50%{transform:translateY(-18px) scale(1.04)}}@keyframes pulse{50%{background:rgba(68,172,231,.22);border-color:rgba(93,226,230,.55)}}
+.footer{position:fixed;bottom:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;border-top:1px solid var(--line);background:rgba(5,14,25,.78);backdrop-filter:blur(16px);z-index:10}
+.brand{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#9db4cc;font-weight:750}.controls{display:flex;align-items:center;gap:.65rem}.btn{border:1px solid var(--line);background:#10243a;color:var(--text);padding:.58rem .9rem;border-radius:10px;cursor:pointer;font-weight:700;transition:.2s}.btn:hover{border-color:var(--blue);background:#173453}.btn:disabled{opacity:.35;cursor:not-allowed}.counter{font-variant-numeric:tabular-nums;color:#a9bdd2;font-size:.9rem;min-width:52px;text-align:center}.progress{position:fixed;bottom:63px;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));width:10%;z-index:11;transition:width .4s}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.card{background:linear-gradient(145deg,rgba(17,39,62,.9),rgba(10,25,42,.88));border:1px solid var(--line);border-radius:20px;padding:1.25rem;box-shadow:0 16px 45px rgba(0,0,0,.12)}.card p:last-child{margin-bottom:0}.icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(84,168,255,.14);color:var(--cyan);font-size:1.2rem;margin-bottom:.9rem}
+.problem{display:flex;align-items:center;gap:1rem}.pill{border-radius:14px;padding:.9rem 1rem;font-weight:850;letter-spacing:.06em}.ham{background:rgba(64,217,154,.12);border:1px solid rgba(64,217,154,.35);color:var(--green)}.spam{background:rgba(255,109,131,.12);border:1px solid rgba(255,109,131,.35);color:var(--red)}
+.steps{display:flex;align-items:stretch;gap:.65rem;flex-wrap:wrap;margin-top:1rem}.step{flex:1 1 145px;text-align:center;padding:1rem .7rem;border-radius:15px;background:#10243a;border:1px solid var(--line);font-weight:700}.arrow{align-self:center;color:var(--cyan);font-size:1.4rem}
+.list{padding:0;margin:.4rem 0 0;list-style:none;display:grid;gap:.8rem}.list li{display:flex;gap:.7rem;color:#d4e2f0;line-height:1.45}.list li:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--cyan);margin-top:.48rem;box-shadow:0 0 12px rgba(93,226,230,.45)}
+.metric{font-size:clamp(3rem,7vw,6rem);font-weight:900;letter-spacing:-.06em;color:var(--green);line-height:1}.metric-label{color:#b4c7da;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;font-weight:800}.bar{height:12px;background:#20364b;border-radius:99px;overflow:hidden;margin:.9rem 0}.bar span{display:block;width:99.21%;height:100%;background:linear-gradient(90deg,#35c88d,#75edc3);border-radius:99px}
+.visual-slot{width:100%;height:clamp(250px,34vh,380px);max-height:none;object-fit:contain;object-position:center;background:#fff;border-radius:15px;border:1px solid var(--line);display:block;margin-top:.8rem;padding:.25rem}.visual-slot.demo-shot{height:clamp(220px,31vh,340px);object-fit:contain;padding:.35rem}.visual-card{min-width:0}.visual-card .note{margin-bottom:0}.chart-placeholder{min-height:150px;border:1px dashed rgba(155,190,225,.35);border-radius:16px;display:grid;place-items:center;text-align:center;padding:1rem;color:#9db4cc;background:rgba(9,25,42,.5)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#a8d8ff;background:#071522;border:1px solid var(--line);padding:.2rem .45rem;border-radius:6px;font-size:.9em}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.sms{background:#0b1a2a;border:1px solid var(--line);padding:1rem;border-radius:16px}.sms strong{display:block;margin-bottom:.55rem}.result{font-size:.8rem;font-weight:850;letter-spacing:.08em;margin-top:.7rem}
+.note{font-size:.8rem;color:#91a9c2;margin-top:.7rem}.closing{text-align:center;align-items:center}.closing h2{max-width:850px}.closing .lead{max-width:650px}
+@media(max-width:800px){.slide{padding:5vh 6vw 12vh;justify-content:flex-start;padding-top:9vh}.grid3{grid-template-columns:1fr}.grid2,.demo{grid-template-columns:1fr}.hero-grid{opacity:.22;width:55vw;right:2%;top:18%}.hero-orb{opacity:.35}.footer{height:58px}.progress{bottom:57px}.brand{display:none}.footer{justify-content:center}.card{padding:1rem}h1{font-size:clamp(2.5rem,12vw,4rem)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Final presentation refinements */
+.visual-slot{background:#fff;}
+.eval-layout .card{padding:1.1rem;}
+.roc-large{height:clamp(300px,43vh,500px);width:100%;object-fit:contain;margin-top:.35rem;}
+.eval-foot{margin-top:.8rem;color:#a9bdd2;}
+.demo-card{padding:1rem;}
+.demo-shot{height:clamp(290px,48vh,560px)!important;width:100%;object-fit:contain!important;background:#f6f8fb!important;}
+.demo-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap;}
+.words-image{height:clamp(190px,28vh,300px);}
+@media(max-width:800px){.eval-layout,.app-layout{grid-template-columns:1fr!important}.roc-large{height:36vh}.demo-shot{height:38vh!important}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+<section class="slide active">
+<div class="hero-orb"></div><div aria-hidden="true" class="hero-grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="eyebrow">Machine Learning · NLP · Cybersécurité</div>
+<h1><span class="gradient">SMS Spam</span><br/>Detection</h1>
+<p class="lead">Détection automatique des SMS indésirables à l’aide du Machine Learning.</p>
+<div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1.5rem">
+<span class="tag">Présenté par · Mohamed Amine Bchir &amp; Tayssir Bannour</span><span class="tag">ISSAT Sousse</span><span class="tag">2026–2027</span>
+</div>
+
+</section>
+<section class="slide">
+<div class="eyebrow">01 · Contexte</div><h2>Pourquoi détecter les <span class="gradient">SMS spam</span> ?</h2>
+<p class="lead">Les SMS restent un moyen de communication courant, mais ils peuvent aussi être utilisés pour diffuser des publicités non sollicitées, des arnaques ou des tentatives de phishing.</p>
+<div class="grid2" style="margin-top:1.3rem">
+<article class="card"><div class="icon">!</div><h3>Problème</h3><p class="muted">La détection manuelle est difficile lorsque le volume de messages augmente et que les messages frauduleux ressemblent à des messages ordinaires.</p></article>
+<article class="card"><div class="icon">⌕</div><h3>Question centrale</h3><p>Comment classifier automatiquement un SMS comme message légitime ou indésirable ?</p><div class="problem" style="margin-top:1rem"><span class="pill ham">HAM · Légitime</span><span class="pill spam">SPAM · Indésirable</span></div></article>
+</div>
+</section>
+<section class="slide">
+<div class="eyebrow">02 · Objectifs</div><h2>Ce que le projet cherche à <span class="gradient">accomplir</span></h2>
+<p class="lead">Construire une chaîne complète de classification, de l’exploration des données jusqu’au test d’un SMS dans une interface interactive.</p>
+<div class="grid3" style="margin-top:1.4rem">
+<article class="card"><div class="icon">01</div><h3>Préparer</h3><p class="muted">Explorer le dataset, nettoyer les textes et préparer les données.</p></article>
+<article class="card"><div class="icon">02</div><h3>Apprendre</h3><p class="muted">Transformer les messages avec TF-IDF, entraîner et comparer les modèles.</p></article>
+<article class="card"><div class="icon">03</div><h3>Évaluer &amp; tester</h3><p class="muted">Mesurer les performances et proposer une interface de prédiction.</p></article>
+</div>
+<ul class="list" style="margin-top:1.2rem"><li>Identifier le meilleur modèle parmi plusieurs algorithmes.</li><li>Réutiliser le modèle entraîné grâce à des fichiers sauvegardés.</li></ul>
+</section>
+<section class="slide">
+<div class="eyebrow">03 · Données</div><h2>Dataset &amp; analyse <span class="gradient">exploratoire</span></h2>
+<div class="grid2">
+<article class="card"><div class="metric" style="color:var(--blue)">5 574</div><p class="metric-label">Messages dans le dataset</p><p class="muted" style="margin-top:1rem">SMS Spam Collection · données textuelles étiquetées en deux catégories : HAM et SPAM.</p></article>
+<article class="card"><h3>Étapes de l’EDA</h3><ul class="list"><li>Vérification de la structure et des valeurs manquantes.</li><li>Distribution des classes HAM / SPAM.</li><li>Étude de la longueur des messages.</li><li>Analyse de la fréquence des mots.</li></ul></article>
+</div>
+<div class="grid2" style="margin-top:.8rem"><div class="visual-card"><img alt="Distribution des classes HAM et SPAM" class="visual-slot" src="images/slide04-class-distribution.png"/><p class="note">Distribution des classes HAM / SPAM</p></div><div class="visual-card"><img alt="Distribution de la longueur des SMS" class="visual-slot" src="images/slide04-message-length.png"/><p class="note">Longueur des messages</p></div></div>
+
+</section>
+<section class="slide">
+<div class="eyebrow">04 · Préparation du texte</div><h2>Du texte aux données <span class="gradient">numériques</span></h2>
+<p class="lead">Un modèle classique de Machine Learning travaille sur des nombres. TF-IDF représente donc chaque message sous forme d’un vecteur numérique.</p>
+<div class="steps">
+<div class="step">SMS original</div><div class="arrow">→</div><div class="step">Nettoyage<br/><span class="small">minuscules, caractères</span></div><div class="arrow">→</div><div class="step">TF-IDF<br/><span class="small">pondération des termes</span></div><div class="arrow">→</div><div class="step">Vecteur numérique</div>
+</div>
+<div class="grid2" style="margin-top:1.3rem">
+<article class="card"><h3>Prétraitement</h3><p class="muted">Nettoyage et normalisation du texte afin de préparer les messages à la vectorisation.</p></article>
+<article class="card"><h3>TF-IDF</h3><p class="muted">Donne davantage de poids aux termes informatifs et réduit l’importance des termes très fréquents dans tous les documents.</p></article>
+</div>
+</section>
+<section class="slide">
+<div class="eyebrow">05 · Modélisation</div><h2>Algorithmes de <span class="gradient">Machine Learning</span></h2>
+<p class="lead">Plusieurs approches ont été étudiées afin de comparer leur capacité à distinguer les messages légitimes des messages indésirables.</p>
+<div class="grid2" style="margin-top:1.2rem">
+<article class="card"><div class="icon">NB</div><h3>Naive Bayes</h3><p class="muted">Classification probabiliste basée sur le théorème de Bayes.</p></article>
+<article class="card"><div class="icon">LR</div><h3>Logistic Regression</h3><p class="muted">Modèle de classification binaire qui estime une probabilité.</p></article>
+<article class="card"><div class="icon">SVM</div><h3>Support Vector Machine</h3><p class="muted">LinearSVC : modèle retenu pour la classification finale, adapté aux représentations textuelles TF-IDF.</p><span class="tag">MODÈLE RETENU</span></article>
+<article class="card"><div class="icon">RF</div><h3>Random Forest</h3><p class="muted">Combine plusieurs arbres de décision pour produire une prédiction.</p></article>
+</div>
+
+</section>
+<section class="slide">
+<div class="eyebrow">06 · Entraînement</div><h2>Entraînement, optimisation &amp; <span class="gradient">sauvegarde</span></h2>
+<div class="grid2">
+<article class="card"><h3>Pipeline d’apprentissage</h3><ul class="list"><li>Séparation Training Set / Testing Set.</li><li>Entraînement des modèles.</li><li>Validation croisée.</li><li>Optimisation des hyperparamètres avec GridSearchCV.</li><li>Sélection du modèle retenu.</li></ul></article>
+<article class="card"><h3>Artefacts générés</h3><p><span class="code">spam_classifier.pkl</span></p><p class="muted">Modèle de classification entraîné et utilisé par l’application.</p><p><span class="code">tfidf_vectorizer.pkl</span></p><p class="muted">Transformation des SMS en vecteurs numériques avant classification.</p></article>
+</div>
+<div class="steps"><div class="step">Données préparées</div><div class="arrow">→</div><div class="step">Entraînement</div><div class="arrow">→</div><div class="step">Évaluation</div><div class="arrow">→</div><div class="step">Sauvegarde .pkl</div></div>
+</section>
+<section class="slide"><div class="eyebrow">07 · Évaluation</div>
+<h2>Performance du modèle <span class="gradient">LinearSVC</span></h2>
+<p class="lead">La courbe ROC évalue la capacité du classificateur à distinguer les SMS SPAM des SMS HAM selon différents seuils de décision.</p>
+<div class="grid2 eval-layout" style="align-items:center;grid-template-columns:.82fr 1.18fr;margin-top:1rem">
+<article class="card eval-score"><div class="metric">99,24 %</div><p class="metric-label">ROC-AUC · LinearSVC</p><div class="bar"><span></span></div><p class="small">AUC indiqué sur la courbe : 0,9924</p><p class="muted">Une valeur proche de 1 indique une très bonne capacité de séparation entre les deux classes.</p></article>
+<article class="card eval-roc"><h3>Courbe ROC</h3><img alt="Courbe ROC du modèle LinearSVC, AUC 0,9924" class="visual-slot roc-large" src="images/slide08-roc-curve.png"/><p class="note">LinearSVC · comparaison au classificateur aléatoire</p></article>
+</div>
+<p class="small eval-foot">La ROC-AUC est une mesure de discrimination ; elle ne doit pas être confondue avec l’accuracy, la précision ou le recall.</p></section>
+<section class="slide"><div class="eyebrow">08 · Application &amp; interprétation</div>
+<h2>Une application pour <span class="gradient">tester les SMS</span></h2>
+<p class="lead">L’interface Gradio permet de saisir un message, de lancer l’analyse et de visualiser la classe prédite.</p>
+<div class="grid2 app-layout" style="grid-template-columns:.78fr 1.22fr;align-items:center;margin-top:.8rem">
+<article class="card"><div class="icon">AI</div><h3>Interprétation du texte</h3><p class="muted">Les coefficients du modèle LinearSVC permettent d’identifier les termes qui contribuent le plus à la décision de classification.</p><img alt="Mots les plus associés aux SMS SPAM" class="visual-slot words-image" src="images/slide09-important-words.png"/><p class="small">Termes les plus associés à la classe SPAM.</p></article>
+<article class="card demo-card"><div class="demo-heading"><div><h3>Test réel dans Gradio</h3><p class="small">Exemple de message analysé avec l’interface.</p></div><span class="pill spam">SPAM détecté</span></div><img alt="Résultat Gradio : le SMS de gain de prix gratuit est détecté comme SPAM" class="visual-slot demo-shot" src="images/slide09-gradio-success.png"/><p class="small">Message de test : « Congratulations! You won a free prize. Call now! » · Résultat affiché : SPAM · confiance indiquée par l’interface : 52,50 %.</p></article>
+</div></section>
+<section class="slide">
+<div class="eyebrow">09 · Bilan</div><h2>Conclusion &amp; <span class="gradient">perspectives</span></h2>
+<div class="grid2">
+<article class="card"><div class="icon">✓</div><h3>Conclusion</h3><ul class="list"><li>Réalisation d’un système de classification automatique des SMS.</li><li>Utilisation de TF-IDF pour représenter les textes.</li><li>Étude comparative de plusieurs algorithmes.</li><li>ROC-AUC du LinearSVC : 99,24 %.</li><li>Interface interactive réalisée avec Gradio.</li></ul></article>
+<article class="card"><div class="icon">↗</div><h3>Perspectives</h3><ul class="list"><li>Étendre les tests aux SMS en français et en arabe.</li><li>Évaluer le système sur de nouveaux types de spam.</li><li>Déployer l’application comme service web.</li><li>Étendre la classification à d’autres types de messages.</li></ul></article>
+</div>
+</section>
+<section class="slide closing">
+<div class="eyebrow">Fin de la présentation</div><h2 class="gradient">Merci pour votre attention !</h2>
+<p class="lead">Nous sommes à votre disposition pour répondre à vos questions.</p>
+<div class="tag" style="margin-top:1rem">Questions &amp; Réponses</div>
+</section>
+</main>
+<div class="progress" id="progress"></div>
+<footer class="footer">
+<div class="brand">SMS Spam Detection · ISSAT Sousse</div>
+<div class="controls">
+<button aria-label="Diapositive précédente" class="btn" id="prev">←</button>
+<span class="counter" id="counter">01 / 11</span>
+<button aria-label="Diapositive suivante" class="btn" id="next">→</button>
+<button class="btn" id="fullscreen" title="Plein écran">⛶</button>
+</div>
+<div class="brand">← → · Espace · F</div>
+</footer>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  let current = 0;
+  function show(index) {
+    const target = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === target);
+      slide.classList.toggle('exit', i < target);
+      slide.setAttribute('aria-hidden', i === target ? 'false' : 'true');
+    });
+    current = target;
+    counter.textContent = `${String(current + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    prev.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+  }
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  document.getElementById('fullscreen').addEventListener('click', async () => {
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch(e) {}
+  });
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key.toLowerCase() === 'f') document.getElementById('fullscreen').click();
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  let touchX = null;
+  document.addEventListener('touchstart', e => touchX = e.changedTouches[0].screenX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const delta = e.changedTouches[0].screenX - touchX;
+    if (Math.abs(delta) > 60) show(current + (delta < 0 ? 1 : -1));
+    touchX = null;
+  }, {passive:true});
+  show(0);
+})();
+</script>
+</body>
+</html>
