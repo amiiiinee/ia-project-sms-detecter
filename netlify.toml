@@ -1,0 +1,7 @@
+[build]
+  publish = "sms_final"
+
+[[redirects]]
+  from = "/sms_final/*"
+  to = "/:splat"
+  status = 301
